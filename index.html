@@ -195,7 +195,7 @@ function newRun(){G={busy:Math.random()<.5,min:7*60+30,log:[],f:{},inv:[],order:
  R:{wash1:0,gloves:0,linenOff:0,pin:Math.random()<.6?1:0,plugsOld:Math.random()<.6?1:0,wTable:0,wCoil:0,glovesOff:0,wash2:0,linen:0,coilBack:0,coil:null,plug:0,spray:0},
  door:'open',metal:[]};
  let pool=ITEMS;if(H.hair==='hijab')pool=ITEMS.map(i=>i.id==='pin'?Object.assign({},i,{n:'Straight pin in my hijab'}):i);
- G.metal=pickItems(4+Math.floor(Math.random()*3),1+Math.floor(Math.random()*2),pool);}
+ G.metal=pickItems(4+Math.floor(Math.random()*3),1+Math.floor(Math.random()*2),pool);planIncidents();vis=null;}
 const log=(ok,cat,text,src)=>G.log.push({ok,cat,text,src});
 const has=k=>G.inv.includes(k),give=k=>{if(!has(k))G.inv.push(k);invUI()},take=k=>{G.inv=G.inv.filter(x=>x!==k);invUI()};
 const INV={req:'Requisition',wipe:'Disinfecting wipe',spray:'Spray bottle',linen:'Fresh sheet + pillowcase',used:'Used linen',trash:'Leftovers',old:'Old knee coil',coil:'New coil',plugs:'Earplugs',phones:'MRI headphones',ball:'Squeeze ball',blanket:'Warm blanket',gown:'Patient gown',gd:'Contrast vial',syr:'Syringe',flush:'Saline flush'};
@@ -223,7 +223,7 @@ if(!HEROES.some(h=>h.id===H.id))applyHero('f-white');else applyHero(H.id);
 const EMO2ART={smile:'happy',giggle:'happy',happy:'happy',worried:'worried',surprised:'surprised'};
 const ARTORD={neutral:['neutral','happy','worried','surprised'],happy:['happy','neutral'],worried:['worried','neutral','surprised'],surprised:['surprised','worried','neutral']};
 function artSrc(id,e){const have=ARTE[id];if(!have)return '';const w=EMO2ART[e]||'neutral';for(const o of ARTORD[w])if(have.includes(o))return 'art/'+id+'-'+o+'.webp';return 'art/'+id+'-'+have[0]+'.webp'}
-function preloadArt(){for(const id in ARTE)for(const e of ARTE[id]){const i=new Image();i.src='art/'+id+'-'+e+'.webp'}}
+function preloadArt(){for(const n of ['open','closed']){const i=new Image();i.src='art/emily-top-'+n+'.webp'}for(const id in ARTE)for(const e of ARTE[id]){const i=new Image();i.src='art/'+id+'-'+e+'.webp'}}
 function portrait(name,e){por.innerHTML='';box.className='';const left=name===H.name;let id=left?H.id:NPCART[name];if(id==='emily'&&G&&G.f.changed)id='emily-gown';const src=id?artSrc(id,e||'neutral'):'';
  if(src){por.innerHTML=`<div class="spr wide" style="${left?'left:3%':'right:3%'}"><img class="art" src="${src}" alt=""></div>`;box.className=left?'l lw':'r rw';return}
  const p=left?H:PORT[name];if(!p)return;por.innerHTML=`<div class="spr" style="${left?'left:1%':'right:1%'}">${sprite(p,e||'neutral')}</div>`;box.className=left?'l':'r'}
@@ -241,7 +241,7 @@ addEventListener('keydown',e=>{if(e.key!=='Escape')return;
  if(cho.style.display==='flex'){const b=cho.querySelector('button.back');if(b){e.preventDefault();b.click()}return}
  const pb=pan.querySelector('.panel');if(pb){const b=pb.querySelector('#x,#ok')||[...pb.querySelectorAll('button')].find(x=>/^(close|log off|leave|back|done|cancel|hang up|not now)/i.test(x.textContent.trim())&&!/title/i.test(x.textContent));if(b){e.preventDefault();b.click()}return}
  if(G&&!uiBusy){e.preventDefault();openMenu()}});
-function hardReset(){__pb=null;__adv=null;__skip=false;box.style.display='none';cho.style.display='none';por.innerHTML='';clearPan();document.querySelectorAll('.toast').forEach(x=>x.remove());closeMenu()}
+function hardReset(){vis=null;__pb=null;__adv=null;__skip=false;box.style.display='none';cho.style.display='none';por.innerHTML='';clearPan();document.querySelectorAll('.toast').forEach(x=>x.remove());closeMenu()}
 let __pb=null;function closeMenu(){const m=document.getElementById('pause');if(m){m.remove();if(__pb!==null){uiBusy=__pb;__pb=null}}}
 function openMenu(){if(!G||document.getElementById('pause'))return;const m=document.createElement('div');m.id='pause';m.setAttribute('role','dialog');m.setAttribute('aria-label','Menu');
  m.innerHTML=`<div class="card" style="text-align:center;width:min(380px,92%)"><h2>Paused</h2><div class="pmenu"><button id="pm-r">Resume</button><button class="light" id="pm-d">Restart the day</button><button class="light" id="pm-h">Change technologist</button><button class="light" id="pm-t">Exit to main menu</button></div><p class="muted" style="margin-top:10px">Esc opens and closes this menu.</p></div>`;
@@ -425,13 +425,14 @@ function render(){if(!G)return;const t=performance.now();
  const E2=Object.assign({},EMILY,{outfit:G.f.changed?'gown':'street'});
  list.push({z:hero.z,d:()=>drawChar(H,hero)});list.push({z:jo.z,d:()=>drawChar(JORDAN,jo)});list.push({z:pat.z,d:()=>drawChar(PAT,pat)});
  list.push({z:emilyMode==='table'?4.65:emilyMode==='sit'?11.6:em.z,d:()=>emilyMode==='table'?drawLying(E2):drawChar(E2,emilyMode==='sit'?{x:em.x,z:em.z+.25,dir:0,t:0}:em)});
+ if(vis){const v=vis;list.push({z:v.z,d:()=>{drawChar(v.d.p,v);drawProp(v)}})}
  list.sort((a,b)=>a.z-b.z).forEach(o=>o.d());
  // light overlay
  const gr=ctx.createRadialGradient(VW/2,VH/2,VH*.3,VW/2,VH/2,VH*.95);gr.addColorStop(0,'rgba(255,240,220,0)');gr.addColorStop(1,'rgba(40,20,70,.35)');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH)}
 
 /* interactables */
 function O(id,name,x,z,act,show=()=>true){objs.push({id,name,x,z,act,show})}
-function defineObjects(){objs=[];
+function defineObjects(){objs=[];O('visitor','Stop them!',()=>vis?vis.x:-99,()=>vis?vis.z:-99,talkVisitor,()=>!!vis&&vis.state==='walk');
  O('jordan','Jordan',()=>jo.x,()=>jo.z,talkJordan);
  O('board','Schedule board',2.95,1.5,schedule);O('coffee','Coffee machine',5.15,2.0,coffee);
  O('pc','Computer',7.4,2.1,computer);O('phone','Phone',9.2,2.1,phone);O('printer','Printer',10.95,2.1,printer);O('cab','Contrast cabinet',7.1,3.6,contrastCab);
@@ -452,7 +453,66 @@ addEventListener('keyup',e=>{keys[kname(e)]=0;keys[(e.key||'').toLowerCase()]=0}
 $('#ebtn').onclick=()=>{if(!uiBusy)interact()};$('#prompt').onclick=()=>{if(!uiBusy)interact()};
 function collide(x,z,r=.2){for(const s of solids){if(s.door&&G.door==='open')continue;if(x+r>s.x0&&x-r<s.x1&&z>s.z0-.05&&z-.12<s.z1)return true}return false}
 function room(x,z){const r=ROOMS.find(r=>x>=r.x0&&x<r.x1&&z>=r.z0&&z<r.z1);return r?r.n:''}
+
+/* ================= incidents: someone heads for Zone IV ================= */
+const INC={
+ o2:{who:'Nurse Dana',p:{g:'f',skin:'#c68642',hair:'bun',hc:'#2a1a12',eye:'#3b2a22',oc:'#5fb0a0'},prop:'o2',
+  hi:'Hi! I\'m bringing this oxygen tank in for the next patient.',
+  q:[{t:'"Stop! Outside O2 tanks never go into Zone IV. Please leave it out here."',v:1},{t:'"Okay, just park it by the wall inside."',v:0},{t:'"Fine, but be quick."',v:0}],
+  ok:'No outside O2 tanks in the scan room.',bad:'Let an outside O2 tank into Zone IV.',bye:'Oh! I didn\'t think of that. Thanks for stopping me.',crash:'the oxygen tank'},
+ mop:{who:'Housekeeping',p:{g:'m',skin:'#e0ac83',hair:'short',hc:'#5a3a22',eye:'#3b2a22',oc:'#8a8fa8'},prop:'mop',
+  hi:'Gonna give the scan room floor a quick mop!',
+  q:[{t:'"Hold on. I need to screen you first, and the metal bucket and cart stay out here."',v:1},{t:'"Sure, the floor could use it."',v:0},{t:'"Just leave the cart by the door inside."',v:0}],
+  ok:'Screened housekeeping; cleaning equipment stays out of Zone IV.',bad:'Let unscreened cleaning equipment into Zone IV.',bye:'Gotcha. I\'ll wait for the screening form.',crash:'the mop bucket'},
+ dad:{who:'Mr. Alvarez',p:{g:'m',skin:'#a86b45',hair:'buzz',hc:'#1c1414',eye:'#2a1a12',oc:'#7a5a9a',outfit:'street'},prop:'phone',
+  hi:'My son is next. Can I go sit with him in there? I\'ll be quiet!',
+  q:[{t:'"You can, after a screening form. Keys, wallet, phone and watch go in a locker first."',v:1},{t:'"Sure, come on in."',v:0},{t:'"Family is never allowed in the scan room."',v:2}],
+  ok:'Family member screened, loose metal locked away first.',bad:'Let an unscreened family member walk toward Zone IV.',bye:'Of course. Where do I fill out the form?',crash:'his phone and keys'},
+ chair:{who:'Administrator',p:{g:'f',skin:'#f1c7a5',hair:'bob',hc:'#b98a4a',eye:'#3d6fa8',oc:'#3a3f58',outfit:'street'},prop:'chair',
+  hi:'Just rolling this office chair in. I need to measure the room for new cabinets.',
+  q:[{t:'"Please stop! Office chairs never go into Zone IV. And I need to screen you first."',v:1},{t:'"Okay, the magnet is off anyway, right?"',v:0},{t:'"Go ahead, I\'ll hold the door."',v:0}],
+  ok:'No office chairs in Zone IV; screened the visitor.',bad:'Let an office chair roll toward Zone IV.',bye:'Oh my goodness. I really didn\'t know. Thank you!',crash:'the office chair'},
+ doc:{who:'Dr. Reyes',p:{g:'m',skin:'#8d5524',hair:'short',hc:'#1c1414',eye:'#2a1a12',oc:'#e8e8f0'},prop:'steth',
+  hi:'I need to check on my patient in there. Two minutes.',
+  q:[{t:'"Doctor, I have to screen you first. The stethoscope and hemostats stay out here."',v:1},{t:'"Of course, doctor, go right in."',v:0},{t:'"Just keep the stethoscope in your pocket."',v:0}],
+  ok:'Screened the visiting physician; stethoscope and hemostats stayed out.',bad:'Let a visiting physician into Zone IV unscreened.',bye:'Fair enough. You\'re the gatekeeper here.',crash:'the stethoscope and hemostats'},
+ wheel:{who:'Transport',p:{g:'m',skin:'#fbe0cc',hair:'curly',hc:'#7a4a2e',eye:'#3d6fa8',oc:'#3f6fb0'},prop:'wheel',
+  hi:'Got your next patient! I\'ll just roll the wheelchair right up to the table.',
+  q:[{t:'"Stop here! Most wheelchairs aren\'t MRI safe. We transfer to our MRI compatible wheelchair in the hall."',v:1},{t:'"Great, roll him right in."',v:0},{t:'"Only as far as the doorway."',v:0}],
+  ok:'Transferred to an MRI compatible wheelchair outside Zone IV.',bad:'Let a regular wheelchair head into Zone IV.',bye:'Copy that. Transfer in the hall.',crash:'the wheelchair'}};
+const INC_SRC={o2:'01 Basic MRI Safety: no outside O2 tanks',mop:'01 Basic MRI Safety: screen visitors, cleaning equipment',dad:'01 Basic MRI Safety: family screened per facility policy',chair:'01 Basic MRI Safety: no office chairs',doc:'01 Basic MRI Safety: stethoscopes, hemostats',wheel:'W3-03 Transport: most wheelchairs are not MRI compatible'};
+const VPATH=[[4.3,8.7],[4.3,6.75],[14.45,6.75],[14.45,5.3]];let vis=null;
+function planIncidents(){const ks=shuffle(Object.keys(INC));const n=G.busy?2:1;G.incq=[];let t=20+Math.random()*25;for(let i=0;i<n;i++){G.incq.push({k:ks[i],at:t});t+=35+Math.random()*30}G.freeT=0}
+function spawnVisitor(k){const d=INC[k];vis={k,d,x:VPATH[0][0],z:VPATH[0][1],seg:1,dir:1,t:0,moving:true,state:'walk'};toast('⚠ '+d.who+' is walking toward Zone IV!','bad');goalUI()}
+function stepVisitor(dt){if(!vis)return;const back=vis.state==='leave';const path=back?vis.lp:VPATH;
+ if(vis.state==='stop'){vis.moving=false;return}
+ const [tx,tz]=path[vis.seg];const dx=tx-vis.x,dz=tz-vis.z,d=Math.hypot(dx,dz),sp=(back?2.2:1.0)*dt;vis.moving=true;vis.t+=dt;
+ vis.dir=Math.abs(dx)>Math.abs(dz)?(dx<0?2:3):(dz<0?1:0);
+ if(d<=sp){vis.x=tx;vis.z=tz;vis.seg++;if(vis.seg>=path.length){if(back){vis=null;goalUI();return}vis.state='stop';run(()=>visitorAtDoor())}}else{vis.x+=dx/d*sp;vis.z+=dz/d*sp}}
+async function resolveVisitor(late){const v=vis,d=v.d;v.state='stop';await say(d.who,d.hi,'neutral');const c=await choose(shuffle(d.q.slice()));
+ const ok=c&&c.v===1;if(ok){log(!late,'Zone IV',late?'Stopped '+d.who.toLowerCase()+' only at the door. The closed door saved you: keep it closed at all times.':d.ok,INC_SRC[v.k]);await say(d.who,d.bye,'happy')}
+ else if(c&&c.v===2){log(false,'Zone IV','Family can come in after screening, per facility policy. Screen them and lock away their metal.',INC_SRC[v.k]);await say(d.who,'Oh... okay.','worried');await me('Sorry, let me fix that: if you fill out a screening form and lock away your metal, you can come in.')}
+ else{log(false,'Zone IV',d.bad,INC_SRC[v.k]);await say('Jordan','(running over) WAIT! Stop right there!','surprised');await say('Jordan','Nothing ferromagnetic goes past this door. You are the gatekeeper, every time.','worried')}
+ v.lp=[[v.x,v.z]].concat(VPATH.slice(0,Math.min(v.seg,VPATH.length)).reverse());v.state='leave';v.seg=1;goalUI()}
+async function talkVisitor(){if(!vis||vis.state!=='walk')return;await resolveVisitor(false)}
+async function visitorAtDoor(){const v=vis;if(!v)return;
+ if(G.door==='closed'){await say(v.d.who,'(knocks on the Zone IV door) Hello? Can someone open this?','neutral');await me('Wait! Don\'t go in yet!','surprised');await resolveVisitor(true);return}
+ await say('','The Zone IV door is open. '+v.d.who+' walks right in...');await say('','WHOOSH! '+v.d.crash.charAt(0).toUpperCase()+v.d.crash.slice(1)+' '+(v.k==='dad'||v.k==='doc'?'fly':'flies')+' into the bore with a loud CLANG!');
+ await say('Jordan','Is anyone hurt?! ...Nobody was on the table. That was pure luck.','surprised');await say('Jordan','The magnet is always on. Keep the door closed and stop everyone who isn\'t screened.','worried');
+ log(false,'Zone IV','Unscreened visitor walked through an open Zone IV door: '+v.d.crash+' became a projectile.',INC_SRC[v.k]+' / W2-03: keep the door closed');
+ const p=panel(`<div class="card" style="max-width:520px;text-align:center"><h2>Ending: Incident report</h2><p>The scanner is down while service removes ${esc(v.d.crash)}. Today's patients are rescheduled.</p><div class="row" style="justify-content:center"><button id="r">Rewind: try to stop them</button><button class="light" id="t">Back to title</button></div></div>`);
+ const c=await new Promise(r=>{p.querySelector('#r').onclick=()=>r('r');p.querySelector('#t').onclick=()=>r('t')});clearPan();
+ if(c==='r'){G.log=G.log.filter(l=>l.cat!=='Zone IV'||l.ok);spawnVisitor(v.k)}else{vis=null;title()}}
+function drawProp(v){const a=X(v.x),b=Y(v.z);const side=v.dir===2?-14:9;
+ if(v.d.prop==='o2'){R(a+side,b-20,5,16,'#3f8f5a');R(a+side,b-22,5,2,'#bbb');R(a+side+1,b-24,3,2,'#777')}
+ else if(v.d.prop==='mop'){R(a+side,b-10,9,8,'#9aa3b0');R(a+side+1,b-10,7,2,'#5b8fd0');R(a+side+4,b-30,1,20,'#c8a27a')}
+ else if(v.d.prop==='phone'){R(a+side+2,b-14,3,5,'#222');R(a+side+2,b-13,3,3,'#6ab0ff')}
+ else if(v.d.prop==='chair'){R(a+side-1,b-16,9,8,'#333a55');R(a+side+3,b-8,1,5,'#888');R(a+side,b-3,7,1,'#555')}
+ else if(v.d.prop==='steth'){R(a-4,b-17,8,1,'#333');R(a-1,b-16,2,3,'#c0c0c0')}
+ else if(v.d.prop==='wheel'){ctx.strokeStyle='#666';ctx.lineWidth=2;ctx.beginPath();ctx.arc(a+side+3,b-5,5,0,7);ctx.stroke();R(a+side-1,b-14,9,6,'#4a5a8a')}
+ if(v.state==='walk'){const blink=Math.floor(performance.now()/300)%2;ctx.fillStyle=blink?'#ff2d55':'#ffd166';ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillText('!',a,b-34);ctx.textAlign='left'}}
 function loop(t){requestAnimationFrame(loop);if(!uiBusy)__skip=false;const dt=Math.min(.05,(t-lastT)/1000||0);lastT=t;if(!G)return;
+ if(!uiBusy){if(G.incq&&G.incq.length&&G.f.printed&&!G.f.onTable&&!vis){G.freeT=(G.freeT||0)+dt;if(G.freeT>=G.incq[0].at)spawnVisitor(G.incq.shift().k)}if(vis)stepVisitor(dt)}
  let mx=0,mz=0;if(!uiBusy){if(keys.w||keys.arrowup)mz-=1;if(keys.s||keys.arrowdown)mz+=1;if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;mx+=joy.x;mz+=joy.y}
  const l=Math.hypot(mx,mz);hero.moving=false;
  if(l>.15){mx/=Math.max(1,l);mz/=Math.max(1,l);const sp=(keys.shift?4.2:2.6)*dt,dx=mx*sp,dz=mz*sp,p=hero;const stuck=collide(p.x,p.z);
@@ -473,11 +533,11 @@ function onMove(){const p=hero;const inZ4=p.z<5&&p.x>12;if(inZ4&&!lastZ){lastZ=1
 /* ================= goal & tasks ================= */
 const RT=[['wash1','Wash hands'],['gloves','Gloves on'],['linenOff','Strip used linen'],['clear','Clear leftovers'],['wTable','Wipe table & pads'],['wCoil','Clean & shelve old coil'],['glovesOff','Gloves off'],['wash2','Wash hands again'],['linen','Fresh sheet + pillowcase'],['coil','Right coil on table'],['plug','Plug coil in']];
 const rDone=k=>{const R=G.R;return k==='clear'?(!R.pin&&!R.plugsOld):k==='coil'?!!R.coil:k==='wCoil'?!!R.coilBack:!!R[k]};
-function goalTarget(){const f=G.f;
+function goalTarget(){const f=G.f;if(vis&&vis.state==='walk')return 'visitor';
  if(!f.jordan)return 'jordan';if(!f.sched)return 'board';if(!f.order)return 'pc';
  if(f.orderBad&&!f.orderFixed&&!f.orderIgnored)return f.caught?'phone':'pc';if(!f.printed)return 'pc';if(!has('req')&&!f.met)return 'printer';
  if(G.metal.some(i=>i.m))return 'locker';if(!(G.R.linen&&G.R.coil&&G.R.plug))return G.R.wash1?'table':'sink';
- if(!f.met)return 'emily';if(!f.screened)return 'consult';if(!f.changed)return has('gown')?'booth':'gowns';
+ if(!f.met)return 'emily';if(!f.changed)return has('gown')?'booth':'gowns';if(!f.screened)return 'consult';
  if(!f.onTable)return 'table';if(!f.laser)return 'gantry';if(!f.pre)return G.door==='open'?'door':'pc';
  if(!f.inj)return has('gd')?'emily':'cab';return 'pc'}
 function goalMark(){const m=$('#gmark');if(!G||!hints||uiBusy){m.style.display='none';return}
@@ -487,7 +547,7 @@ function goalMark(){const m=$('#gmark');if(!G||!hints||uiBusy){m.style.display='
  if(sx<pad){sx=pad;sy=Math.max(pad+20,Math.min(VH-pad,sy));ch='◀'}else if(sx>VW-pad){sx=VW-pad;sy=Math.max(pad+20,Math.min(VH-pad,sy));ch='▶'}
  else if(sy<pad+20){sy=pad+20;ch='▲'}else if(sy>VH-pad){sy=VH-pad;ch='▼'}
  m.style.display='block';m.textContent=ch;m.style.left=sx*sc+'px';m.style.top=sy*sc+'px'}
-function goalText(){const f=G.f;
+function goalText(){const f=G.f;if(vis&&vis.state==='walk')return vis.d.who+' is heading for the Zone IV door. Catch them before they get there!';
  if(!f.jordan)return 'Say good morning to Jordan in the break room.';
  if(!f.sched)return 'Check today\'s schedule on the board.';
  if(!f.order)return 'Go to the control room. Check Emily\'s order on the computer.';
@@ -497,8 +557,8 @@ function goalText(){const f=G.f;
  if(G.metal.some(i=>i.m))return 'Zone III: check yourself at your locker before entering Zone IV.';
  if(!(G.R.linen&&G.R.coil&&G.R.plug))return 'Get the scan room ready for a pituitary exam.';
  if(!f.met)return 'Bring the requisition and get Emily from the waiting room.';
- if(!f.screened)return 'Take Emily to the screening room and go over her form.';
  if(!f.changed)return 'Take a gown from the shelf and bring Emily to the changing room.';
+ if(!f.screened)return 'Take Emily to the screening room and finish her form in private.';
  if(!f.onTable)return 'Bring Emily into the scan room and help her onto the table.';
  if(!f.laser)return 'Hearing protection and squeeze ball for Emily, then set the laser at the scanner.';
  if(!f.pre)return 'Close the Zone IV door and start the scan at the control room computer.';
@@ -574,7 +634,7 @@ function coilShelf(){return new Promise(async res=>{const R=G.R;if(has('old')){t
   log(k==='hd'||k==='bird','Coil',k==='hd'?'HD head coil for a pituitary: correct.':k==='bird'?'Birdcage head coil works for a pituitary; the HD head coil gives better SNR.':`Picked the ${C.find(c=>c[0]===k)[1]} for a pituitary. A pituitary needs a head coil.`,'04 Coil Identification; W5-01');
   const h=await choose([{t:'Carry it by the cable',v:0},{t:'Carry it by the base, with both hands',v:1}]);log(!!h.v,'Coil',h.v?'Carried the coil with both hands.':'Never hold coils by their cables.','04 Coil Identification');give('coil');toast('Carrying the coil. Take it to the table.');res()})})}
 async function tableAct(){const R=G.R,opts=[];if(G.f.onTable)return talkEmily();
- if(G.f.changed&&emilyMode==='follow'&&!G.f.onTable)return positionEmily();
+ if(G.f.changed&&G.f.screened&&emilyMode==='follow'&&!G.f.onTable)return positionEmily();
  if(G.busy&&!G.f.busyAsk&&!R.wTable&&G.f.sched){G.f.busyAsk=1;await say('Jordan (intercom)','We\'re already behind. The table looks clean, just throw a fresh sheet on and go.','neutral');const c=await choose([{t:'"I\'ll still wipe it. One minute."',v:1},{t:'"Okay, skipping the wipe."',v:0}]);if(!c.v){R.wTable=1;R.wCoil=1;R.short=1;log(false,'Infection control','Skipped disinfection under time pressure. "Looks clean" is not disinfected.','03 Disinfection')}else log(true,'Professionalism','Kept the standard on a busy day.','03 Disinfection')}
  if(!R.linenOff)opts.push({t:'Strip the used sheet and pillowcase',f:()=>{if(!H.gloves)err('Touching used linen without gloves. Gloves first.','03 Disinfection');R.linenOff=1;give('used');toast('Used linen in hand. Hamper!')}});
  if(R.plugsOld)opts.push({t:'Pick up the last patient\'s earplugs',f:()=>{R.plugsOld=0;give('trash')}});
@@ -588,7 +648,7 @@ async function tableAct(){const R=G.R,opts=[];if(G.f.onTable)return talkEmily();
 async function binAct(){const opts=[];if(has('used'))opts.push({t:'Used linen into the hamper',k:'used'});if(has('trash'))opts.push({t:'Leftovers into the bin',k:'trash'});if(has('wipe')&&G.R.wTable&&G.R.wCoil)opts.push({t:'Used wipe into the bin',k:'wipe'});if(!opts.length)return toast('Hamper and bin.');const c=await choose(opts,'Never mind');if(c){take(c.k);toast('Done.');updScene()}}
 async function gantryAct(){if(!G.f.onTable){toast('The squeeze ball hangs here. The laser button is on the gantry.');if(!has('ball')&&!G.f.ballGiven){const c=await choose([{t:'Take the squeeze ball',v:1}],'Leave it');if(c){give('ball')}}return}
  if(G.f.laser)return toast('Emily is in the bore. Go to the console.');
- if(!G.f.eyes){const c=await choose([{t:'"Emily, please close your eyes for a moment. The laser light is bright."',v:1},{t:'Hold my hand over her eyes while the laser is on',v:2},{t:'Just turn the laser on',v:0}],'Not yet');if(!c)return;G.f.eyes=1;
+ if(!G.f.eyes){const c=await choose([{t:'"Emily, please close your eyes for a moment. The laser light is bright."',v:1},{t:'Hold my hand over her eyes while the laser is on',v:2},{t:'Just turn the laser on',v:0}],'Not yet');if(!c)return;G.f.eyes=c.v===0?3:c.v;
   if(c.v===1){await say('Emily Carter','Okay, eyes closed.','neutral');log(true,'Patient care','Had the patient close her eyes before the laser.','W2-03 Laser light')}
   else if(c.v===2){await me('I\'ll cover your eyes for a second, the light is bright.');log(true,'Patient care','Shielded her eyes from the laser with a hand.','W2-03 Laser light')}
   else{await say('Emily Carter','Ow, that\'s bright!','worried');log(false,'Patient care','Laser shone into her eyes. Ask the patient to close their eyes, or shield them with your hand.','W2-03 Laser light')}}
@@ -610,18 +670,42 @@ async function talkEmily(){const f=G.f;
  if(f.onTable){const opts=[];if(has('plugs')&&!f.plugs)opts.push({t:'Give her earplugs',k:'plugs'});if(has('phones')&&!f.phones)opts.push({t:'Put the MRI headphones on her',k:'phones'});if(has('ball')&&!f.ballGiven)opts.push({t:'Give her the squeeze ball',k:'ball'});if(has('blanket')&&!f.blanket)opts.push({t:'Offer the warm blanket',k:'blanket'});if(!f.explain)opts.push({t:'Explain: loud knocking, stay still, may feel warm, I can hear you',k:'explain'});
   if(!opts.length)return say('Emily Carter','I\'m comfy. Thank you!','smile');const c=await choose(opts,'Done for now');if(!c)return;if(c.k!=='explain')take(c.k);f[c.k==='ball'?'ballGiven':c.k]=1;await say('Emily Carter',{plugs:'Good, I heard it\'s loud.',phones:'Oh, can I have music?',ball:'Squeeze if I need you. Got it.',blanket:'Ahh, warm. Thank you!',explain:'Okay. Knocking, stay still, I can talk to you. Got it.'}[c.k],'smile');return}
  await say('Emily Carter',rnd(['I\'m right behind you!','Where to next?','It\'s my first MRI...']),'smile')}
+const FORM=[
+ {k:'why',f:'Reason for exam / symptoms',a:'Headaches',need:1},
+ {k:'surg',f:'Prior surgeries',a:'No'},
+ {k:'img',f:'Prior imaging',a:'CT head, 2025, Mercy Hospital',need:1},
+ {k:'eye',f:'Metal in the eyes / metal work / BBs, shrapnel',a:'No'},
+ {k:'pm',f:'Pacemaker / ICD',a:'No'},{k:'clip',f:'Aneurysm clips / coils',a:'No'},
+ {k:'neuro',f:'Neurostimulator',a:'',need:1},{k:'coch',f:'Cochlear implant',a:'No'},
+ {k:'tat',f:'Tattoo or permanent makeup',a:'YES',need:1},
+ {k:'kid',f:'Kidney disease',a:'No'},{k:'all',f:'Allergies',a:'Penicillin'},
+ {k:'preg',f:'Pregnant / LMP',a:'No · LMP 12 days ago'},
+ {k:'sig',f:'Signatures',a:'Patient: E. Carter 7:40 AM · Technologist: ______',need:1}];
 async function consult(){if(!G.f.met||emilyMode!=='follow'){await me('This is where I go over the screening form with a patient.');return}if(G.f.screened){await me('We already went over her form.');return}
- await me('Please have a seat, Emily. Let\'s go over your screening form.');
- const p=panel(`<div class="card" style="width:min(640px,100%)"><h2>MRI screening form: Emily Carter</h2><div class="doc">${[['Prior surgery','No'],['Eye injury with metal','No'],['Pacemaker / ICD','No'],['Aneurysm clips','No'],['Any implant or device','No'],['Kidney disease','No'],['Allergies','Penicillin'],['Pregnant / LMP','No · LMP 12 days ago'],['Tattoo or permanent makeup','YES'],['Body piercing','No'],['Signature','E. Carter · 7:40 AM']].map(r=>`<div class="f"><b>${r[0]}</b><span>${r[1]}</span></div>`).join('')}</div><p class="muted">Best practice: the written form and a verbal interview.</p><div class="row"><button id="ok">Talk it through</button></div></div>`);await btn(p,'#ok');clearPan();
- let c=await choose([{t:'"You marked a tattoo. Where is it, how old, any warmth in an MRI before?"',v:1},{t:'"Tattoos are fine, let\'s skip that."',v:0},{t:'"A tattoo? Then we can\'t scan you."',v:-1}]);
- if(c.v===1){log(true,'Screening','Clarified the only "Yes" on the form: tattoo ink can heat up, so keep talking to the patient.','W3-02 Tattoos');await say('Emily Carter','A small one on my ankle, five years old. Never a problem.','smile');await me('Great. Far from your head, but tell me right away if it ever feels warm.')}else log(false,'Screening',c.v===0?'Skipped the only "Yes". Every "Yes" gets a follow-up question.':'A tattoo is not a reason to cancel. Ask about it, tell the patient to report warmth.','W3-02 Tattoos');
+ if(!G.f.changed){await me('Gown and locker first. Then we finish the form in private.');log(false,'Screening','Finish screening after the patient has changed and locked up her things.','W2-02 Basics of MRI Screening');return}
+ await me('Please have a seat, Emily. This room is private, so let\'s go over your screening form together.');
+ const picked=new Set();
+ const p=panel(`<div class="card" style="width:min(720px,100%)"><h2>MRI screening form: Emily Carter</h2><p class="muted">Best practice: the written form AND a verbal interview. Click every line you need to ask about, complete or fix.</p><div class="doc">${FORM.map(r=>`<div class="f" data-k="${r.k}"><b>${esc(r.f)}</b><span>${r.a?esc(r.a):'<i class="muted">(left blank)</i>'}</span></div>`).join('')}</div><div class="row" style="margin-top:10px"><button id="ok">Talk it through</button></div></div>`);
+ p.querySelectorAll('.f').forEach(f=>f.onclick=()=>{f.classList.toggle('flag');picked.has(f.dataset.k)?picked.delete(f.dataset.k):picked.add(f.dataset.k)});
+ await btn(p,'#ok');clearPan();let c;
+ for(const r of FORM.filter(r=>r.need&&!picked.has(r.k))){
+  const msg={why:'"Headaches" is vague. Ask where, since when, and any other symptoms: the radiologist never meets the patient.',img:'Prior outside imaging: ask about it and request it for comparison (she signs a release).',neuro:'An implant line was left blank. Every item must be marked Yes or No.',tat:'Every "Yes" gets a follow-up question.',sig:'The screening technologist must sign the form too; it is a legal document.'}[r.k];
+  log(false,'Screening','Missed: '+r.f+'. '+msg,r.k==='tat'?'W3-02 Tattoos':'W2-02 Screening')}
+ if(picked.has('why')){await me('You wrote "headaches". Where exactly, how long has it been, and anything else going on?');await say('Emily Carter','Mostly behind my eyes, for about three months. And my periods are irregular... and some milky discharge, which is weird.','worried');await me('Thank you, that really helps the radiologist. I\'ll write it down.');log(true,'Screening','Took a clear history: where, how long, other symptoms.','W2-02 Patient history')}
+ if(picked.has('img')){await me('You had a head CT at Mercy last year?');await say('Emily Carter','Yes, for the headaches. It was normal.');c=await choose([{t:'"Let\'s request it for comparison. I just need you to sign this release."',v:1},{t:'"We don\'t need old scans."',v:0}]);log(!!c.v,'Screening',c.v?'Requested the outside CT for comparison, with a signed release.':'Prior imaging is compared with today\'s study; request it (release needed).','W2-02 Prior imaging')}
+ if(picked.has('neuro')){await me('This line is blank: neurostimulator. Do you have one?');await say('Emily Carter','Oh, I skipped it. No, nothing like that.');await me('I\'ll mark it "No" and you initial it.');log(true,'Screening','Completed a blank implant line with the patient.','W2-02 Implant list')}
+ if(picked.has('tat')){c=await choose([{t:'"You marked a tattoo. Where is it, how old, any warmth in an MRI before?"',v:1},{t:'"Tattoos are fine, let\'s skip that."',v:0},{t:'"A tattoo? Then we can\'t scan you."',v:-1}]);
+  if(c.v===1){log(true,'Screening','Clarified the tattoo: ink can heat up, so keep talking to the patient.','W3-02 Tattoos');await say('Emily Carter','A small one on my ankle, five years old. Never a problem.','smile');await me('Great. Far from your head, but tell me right away if it ever feels warm.')}else log(false,'Screening',c.v===0?'Every "Yes" gets a follow-up question.':'A tattoo is not a reason to cancel. Ask about it, tell the patient to report warmth.','W3-02 Tattoos')}
+ if(picked.has('eye')||picked.has('surg')){await me('Just to double-check out loud: any surgeries at all, or ever metal in your eyes, metal work, BBs or shrapnel?');await say('Emily Carter','Only my wisdom teeth out. Never any metal.');log(true,'Screening','Confirmed surgeries and metal history verbally.','W2-02 Prior surgeries / metal fragments')}
+ await me('Any chance you could be pregnant?');await say('Emily Carter','No, my period was 12 days ago.');
+ if(picked.has('sig')){await me('And I sign here as the screening technologist.');log(true,'Screening','Signed the form as the screening technologist.','W2-02 Signatures')}
  if(G.busy){await say('Jordan','(poking his head in) Psst, her form\'s complete. Skip the contrast questions, we\'re behind.','neutral');c=await choose([{t:'Ask the contrast questions anyway',v:1},{t:'Skip them',v:0}]);if(!c.v){log(false,'Contrast','Skipped contrast screening under time pressure.','W4-01');G.f.skipCQ=1;G.f.screened=1;tick(5);return}}
  await me('Since you\'re getting contrast: any kidney disease, or a reaction to MRI contrast before?');await say('Emily Carter','No, never. I had blood work three weeks ago, if that helps.');
  c=await choose([{t:'Our site needs a creatinine / GFR from the last 30 days. Check her chart.',v:1},{t:'No kidney disease, so skip the GFR.',v:0},{t:'Send her to the lab for a new GFR today.',v:2}]);
  if(c.v===1){log(true,'Contrast','Checked a recent GFR before gadolinium (site rule: within 30 days).','W4-01 Gadolinium: kidney function');await me('GFR 96 from three weeks ago. Above 60 is healthy. We\'re good.','smile')}
  else if(c.v===0){log(false,'Contrast','Patients don\'t always know their kidney function. Check the GFR your site asks for: GFR < 30 means risk of NSF.','W4-01 Gadolinium: kidney function');await me('Hmm, let me peek at the chart anyway... GFR 96, three weeks ago. Fine.')}
  else{log(false,'Contrast','Her GFR from three weeks ago already meets the 30-day rule. A new lab test only delays the scan.','W4-01 Gadolinium: kidney function');tick(15);await me('Oh wait, her chart already has a GFR from three weeks ago: 96. That counts.','worried')}
- G.f.screened=1;tick(6);await me('All done! Next: a gown and the changing room.','smile')}
+ G.f.screened=1;tick(6);await me('All done! Let\'s get you on the table.','smile')}
 async function booth(){if(!G.f.met||emilyMode!=='follow')return me('The patient changing booth.');if(G.f.changed)return me('She\'s already changed.');if(!has('gown')){await me('I need a gown for her first. The gown shelf is in the corridor.');return}
  take('gown');await me('Please change into this gown. Lock your things in locker 2 and keep the key with you.');tick(6);G.f.changed=1;emilyMode='follow';
  const E2=Object.assign({},EMILY,{outfit:'gown'});const items=pickItems(1+Math.floor(Math.random()*2),0,ITEMS.filter(i=>['pin','watch','coins'].includes(i.id)).map(i=>i.id==='coins'?Object.assign({},i,{n:'Earrings',s:['ear'],d:'<circle cx="0" cy="4" r="4" fill="#d4a017"/><path d="M0,-6 v6" stroke="#d4a017" stroke-width="2"/>'}):i));const left=new Set(items.map(i=>i.id));
@@ -634,16 +718,18 @@ async function positionEmily(){const c=await choose([{t:'Head first, supine',v:1
  const miss=RT.filter(([k])=>!rDone(k)).map(t=>t[1]);miss.forEach(m=>log(false,'Room prep','Not done before the patient came in: '+m,'W2-01 / 03 Disinfection'));if(!G.R.short&&G.R.wCoil&&!G.R.spray)log(true,'Infection control','Coil cleaned with wipes, not spray.','03 Disinfection');
  emilyMode='table';G.f.onTable=1;
  await say('Emily Carter','Okay, lying down... like this?','smile');await me('Perfect. Let me make you comfortable.','smile')}
-function laser(){return new Promise(res=>{const E2=Object.assign({},EMILY,{outfit:'gown'});const f=G.f;
+function laser(){return new Promise(res=>{const f=G.f;
  const miss=[];if(!f.plugs&&!f.phones)miss.push('hearing protection');if(!f.ballGiven)miss.push('squeeze ball');
  if(miss.length&&hints)toast('Still missing: '+miss.join(', '),'bad');
- const p=panel(`<div class="card" style="width:min(640px,100%)"><h2>Laser landmark</h2><p>Turn on the laser and click where it should land for a pituitary in the head coil.</p><div id="lf" style="background:#eef0f7;border-radius:14px;overflow:hidden;cursor:crosshair">${sprite(E2,'neutral').replace('viewBox="0 0 200 500"','viewBox="40 20 120 160"')}</div><div class="row" style="margin-top:8px"><button class="light" id="nl">Not yet</button></div></div>`);
- const svg=p.querySelector('#lf svg');svg.style.width='100%';svg.style.height='auto';svg.style.maxHeight='56vh';p.querySelector('#nl').onclick=()=>{clearPan();res()};let fired=false;
- svg.onclick=e=>{if(fired)return;fired=true;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse());svg.insertAdjacentHTML('beforeend',`<path d="M${q.x-30},${q.y} H${q.x+30} M${q.x},${q.y-30} V${q.y+30}" stroke="#ff2d55" stroke-width="1.5"/>`);
-  const d=Math.hypot(q.x-100,q.y-94);const where=d<8?'glabella':q.y<88?'forehead':q.y<104?'nasion / bridge of the nose':q.y<130?'nose':'chin or mouth';
+ const shut=f.eyes===1||f.eyes===2;
+ const p=panel(`<div class="card" style="width:min(720px,100%)"><h2>Laser landmark</h2><p>Click where the laser crosshair should land for a pituitary in the head coil.</p><div id="lf" style="position:relative;border-radius:14px;overflow:hidden;cursor:crosshair;line-height:0"><img id="lfi" src="art/emily-top-${shut?'closed':'open'}.webp" alt="Emily lying on the table, seen from above${shut?', eyes closed':''}" style="width:100%;height:auto;max-height:58vh;object-fit:contain;display:block;margin:0 auto"></div><div class="row" style="margin-top:8px"><button class="light" id="nl">Not yet</button></div></div>`);
+ const img=p.querySelector('#lfi'),box=p.querySelector('#lf');p.querySelector('#nl').onclick=()=>{clearPan();res()};let fired=false;
+ img.onclick=e=>{if(fired)return;fired=true;const r=img.getBoundingClientRect(),br=box.getBoundingClientRect();const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
+  const px=e.clientX-br.left,py=e.clientY-br.top;box.insertAdjacentHTML('beforeend',`<div style="position:absolute;left:${px-40}px;top:${py}px;width:80px;height:2px;background:#ff2d55;box-shadow:0 0 6px #ff2d55"></div><div style="position:absolute;left:${px}px;top:${py-40}px;width:2px;height:80px;background:#ff2d55;box-shadow:0 0 6px #ff2d55"></div>`);
+  const d=Math.hypot(u-.5,(v-.29)*1086/1448);const ok=d<.04;const where=ok?'glabella':Math.abs(u-.5)>.06&&v>.27&&v<.42?'side of the face':v<.27?'forehead':v<.42?'eyes':v<.5?'nose':'mouth or chin';
   miss.forEach(m=>log(false,'Patient care','Started without '+m+'.','W2-03 Patient Setup'));if(!miss.length)log(true,'Patient care','Hearing protection and squeeze ball before the scan.','W2-03');if(!f.explain)log(false,'Patient care','Didn\'t explain what she would hear and feel.','W2-03');
-  log(d<8,'Positioning',d<8?'Laser on the glabella.':`Laser on the ${where}. For brain and pituitary it goes on the glabella.`,'W5-01; laser landmarks');
-  setTimeout(()=>{clearPan();toast(d<8?'Glabella. Landmark set, table moves into the bore.':'The glabella is between the eyebrows. Landmark set anyway.',d<8?'good':'bad');f.laser=1;tick(3);res()},700)}})}
+  log(ok,'Positioning',ok?'Laser on the glabella.':`Laser on the ${where}. For brain and pituitary it goes on the glabella, between the eyebrows.`,'W5-01: Laser landmark glabella');
+  setTimeout(()=>{clearPan();toast(ok?'Glabella. Landmark set, table moves into the bore.':'The glabella is between the eyebrows. Landmark set anyway.',ok?'good':'bad');f.laser=1;tick(3);res()},900)}})}
 
 /* console */
 async function console_(){if(G.f.pre&&!G.f.inj){await me('Pre-contrast is done. I need to inject the contrast first.');return}
@@ -716,7 +802,7 @@ async function startGame(){H.gloves=false;newRun();buildWorld();defineObjects();
 /* boot */
 function boot(){requestAnimationFrame(loop);title()}
 boot();
-window.__fs={get H(){return H},get G(){return G},get hero(){return hero},interactNear:()=>near&&near.id,tp:(x,z)=>{hero.x=x;hero.z=z;onMove()},get busy(){return uiBusy},go:id=>{const P=o=>[typeof o.x==='function'?o.x():o.x,typeof o.z==='function'?o.z():o.z];const t=objs.find(o=>o.id===id);if(!t)return 'noobj';const [tx,tz]=P(t);let bestP=null,bd=9;for(let dx=-.95;dx<=.95;dx+=.05)for(let dz=-.95;dz<=.95;dz+=.05){const x=tx+dx,z=tz+dz,d=Math.hypot(dx,dz);if(d>.95||d>=bd||collide(x,z))continue;let nb=null,nd=1;for(const o of objs){if(!o.show())continue;const [ox,oz]=P(o);const dd=Math.hypot(ox-x,oz-z);if(dd<nd){nd=dd;nb=o}}if(nb===t){bd=d;bestP=[x,z]}}if(!bestP)return 'nospot';hero.x=bestP[0];hero.z=bestP[1];onMove();return 'ok'}};
+window.__fs={get vis(){return vis},spawn:k=>spawnVisitor(k),get H(){return H},get G(){return G},get hero(){return hero},interactNear:()=>near&&near.id,tp:(x,z)=>{hero.x=x;hero.z=z;onMove()},get busy(){return uiBusy},go:id=>{const P=o=>[typeof o.x==='function'?o.x():o.x,typeof o.z==='function'?o.z():o.z];const t=objs.find(o=>o.id===id);if(!t)return 'noobj';const [tx,tz]=P(t);let bestP=null,bd=9;for(let dx=-.95;dx<=.95;dx+=.05)for(let dz=-.95;dz<=.95;dz+=.05){const x=tx+dx,z=tz+dz,d=Math.hypot(dx,dz);if(d>.95||d>=bd||collide(x,z))continue;let nb=null,nd=1;for(const o of objs){if(!o.show())continue;const [ox,oz]=P(o);const dd=Math.hypot(ox-x,oz-z);if(dd<nd){nd=dd;nb=o}}if(nb===t){bd=d;bestP=[x,z]}}if(!bestP)return 'nospot';hero.x=bestP[0];hero.z=bestP[1];onMove();return 'ok'}};
 }
 </script>
 </body>
