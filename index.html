@@ -46,6 +46,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offse
 #cpv{height:min(60vh,480px);overflow:hidden;align-items:flex-start}.cprev img.art{height:150%;width:auto;flex:none}@media(max-width:700px){#cpv{height:220px}}
 .bc{display:flex;flex-direction:column;height:100%;width:100%}.bcart{flex:1;min-height:0;display:flex;justify-content:center;overflow:hidden;position:relative}.bcart img{height:100%;width:auto;max-width:100%;object-fit:contain}.bci{position:absolute;left:0;top:0;width:46px;height:46px;padding:4px!important;border-radius:50%!important;background:#fffffff0!important;border:2px solid #ff5d8f!important;box-shadow:0 3px 10px #0003;cursor:pointer;animation:bcp 1.6s ease-in-out infinite}@keyframes bcp{50%{box-shadow:0 0 0 6px #ff5d8f55,0 3px 10px #0003}}.bci svg{width:100%;height:100%;display:block}.bci:hover{background:#ffe3ec!important}.bcpl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}.bcb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px!important;font-size:13px!important;min-height:64px}.bcb.open{background:#fff!important;border-color:#cfd3e6!important}.bcb>span:last-child{font-weight:700}
 #stage:has(#box[style*="block"]) #goal{opacity:0}
+#pause{position:absolute;inset:0;z-index:50;background:#120c2acc;display:flex;align-items:center;justify-content:center;pointer-events:auto}.pmenu{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmenu button{width:100%}
 #box{position:absolute;left:2%;right:2%;bottom:3%;background:linear-gradient(#262c66,#1b1f4d);color:#fff;border-radius:10px;padding:26px 26px 18px;min-height:22%;box-shadow:0 0 0 3px #1b1f4d,0 0 0 6px #ffb3c6,0 10px 30px #0008;cursor:pointer;display:none;border:2px solid #6a73c9;pointer-events:auto;z-index:1}
 
 @media(max-width:700px){#box.l{padding-left:26px}#box.r{padding-right:26px}#box.l .name{left:22px}.spr{height:48%;bottom:30%}}
@@ -95,7 +96,7 @@ footer{font-size:12px;color:#cbbde0;padding:6px 16px;max-width:1240px;text-align
 <header><h1>First shift</h1><div class="hud" id="hud"></div></header>
 <div id="stage">
   <canvas id="cv"></canvas>
-  <div id="ui"><div id="goal" style="display:none"></div><div id="roomname" style="display:none"></div><div id="tasks" style="display:none"></div><div id="inv"></div><div id="prompt"></div><div id="gmark" aria-hidden="true"></div><div id="joy"><i></i></div><button id="ebtn" aria-label="Interact">E</button><div id="help">WASD / arrows: walk · Shift: run · E: interact · Esc: skip talk</div></div>
+  <div id="ui"><div id="goal" style="display:none"></div><div id="roomname" style="display:none"></div><div id="tasks" style="display:none"></div><div id="inv"></div><div id="prompt"></div><div id="gmark" aria-hidden="true"></div><div id="joy"><i></i></div><button id="ebtn" aria-label="Interact">E</button><div id="help">WASD / arrows: walk · Shift: run · E: interact · Esc: skip talk / menu</div></div>
   <div id="pan"></div>
   <div id="box" role="button" tabindex="0" aria-live="polite"><div class="name"></div><div class="txt"></div><div class="next">▼ click / E</div></div>
   <div id="por"></div>
@@ -184,8 +185,8 @@ function bodyCheck(host,artId,items,left,onItem){let emo='neutral';const flipEar
   const fit2=()=>{const r=im.getBoundingClientRect(),w=wrap.getBoundingClientRect();host.querySelectorAll('.bci').forEach(b=>{const x=parseFloat(b.dataset.x)/100,y=parseFloat(b.dataset.y)/100;b.style.left=(r.left-w.left+x*r.width-23)+'px';b.style.top=(r.top-w.top+y*r.height-23)+'px'})};
   if(im.complete&&im.naturalWidth)fit2();else im.onload=fit2};draw()}
 /* ================= state ================= */
-let H={name:'Alex',g:'f',skin:'#f1c7a5',hair:'bob',hc:'#1c1414',eye:'#4a2e22',oc:'#6f93cf',eyeShape:0,brow:0,phair:'bob',outfit:'scrubs'};
-try{const s=JSON.parse(localStorage.getItem('fs-hero')||'null');if(s)H=Object.assign(H,s,{gloves:false})}catch(e){}
+let H={name:'',g:'f',skin:'#f1c7a5',hair:'bob',hc:'#1c1414',eye:'#4a2e22',oc:'#6f93cf',eyeShape:0,brow:0,phair:'bob',outfit:'scrubs'};
+try{const s=JSON.parse(localStorage.getItem('fs-hero')||'null');if(s){if(s.name==='Alex')s.name='';H=Object.assign(H,s,{gloves:false})}}catch(e){}
 const JORDAN={name:'Jordan',g:'m',skin:'#7a4a2e',hair:'locs',hc:'#1c1414',eye:'#3b2a22',oc:'#2d3f6b'};
 const PAT={name:'Pat',g:'f',skin:'#e0ac83',hair:'bun',hc:'#a8673a',eye:'#3f6d4e',oc:'#e0607e'};
 const EMILY={name:'Emily Carter',g:'f',skin:'#fbe0cc',hair:'long',hc:'#9a3a1c',eye:'#3d6fa8',oc:'#c98bb0',outfit:'street'};
@@ -201,7 +202,7 @@ const INV={req:'Requisition',wipe:'Disinfecting wipe',spray:'Spray bottle',linen
 function invUI(){$('#inv').innerHTML=G?G.inv.map(k=>`<span>${INV[k]==='Contrast vial'&&G.gdName?esc(G.gdName):INV[k]}</span>`).join(''):''}
 function tick(m){G.min+=m;hud()}
 function clock(){const h=Math.floor(G.min/60),m=G.min%60;return `${((h+11)%12)+1}:${String(m).padStart(2,'0')} ${h<12?'AM':'PM'}`}
-function hud(){$('#hud').innerHTML=G?`<span class="chip">${G.busy?'Busy day':'Calm day'}</span><span class="chip">🕒 ${clock()}</span><button class="ghost" id="hintBtn" aria-pressed="${hints}">Hints ${hints?'on':'off'}</button><button class="ghost" id="rstBtn">Restart</button>`:'';const rb=$('#rstBtn');if(rb)rb.onclick=()=>{__adv=null;box.style.display='none';cho.style.display='none';por.innerHTML='';clearPan();document.querySelectorAll('.toast').forEach(x=>x.remove());title()};const b=$('#hintBtn');if(b)b.onclick=()=>{hints=!hints;hud();goalUI()}}
+function hud(){$('#hud').innerHTML=G?`<span class="chip">${G.busy?'Busy day':'Calm day'}</span><span class="chip">🕒 ${clock()}</span><button class="ghost" id="hintBtn" aria-pressed="${hints}">Hints ${hints?'on':'off'}</button><button class="ghost" id="rstBtn" aria-haspopup="dialog">☰ Menu</button>`:'';const rb=$('#rstBtn');if(rb)rb.onclick=openMenu;const b=$('#hintBtn');if(b)b.onclick=()=>{hints=!hints;hud();goalUI()}}
 
 /* ================= dialog ================= */
 const PORT={Jordan:JORDAN,'Jordan (intercom)':JORDAN,Pat:PAT,'Emily Carter':EMILY};
@@ -235,9 +236,19 @@ let __adv=null,__skip=false;
 $('#stage').addEventListener('click',e=>{if(__adv&&!e.target.closest('#box')&&!e.target.closest('#choices'))__adv()});
 const KCODE={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',KeyE:'e',Space:' ',Enter:'enter',NumpadEnter:'enter'};const kname=e=>KCODE[e.code]||(e.key||'').toLowerCase();
 addEventListener('keydown',e=>{if(e.key!=='Escape')return;
+ if(document.getElementById('pause')){e.preventDefault();closeMenu();return}
  if(__adv){e.preventDefault();__skip=true;__adv();if(__adv)__adv();return}
  if(cho.style.display==='flex'){const b=cho.querySelector('button.back');if(b){e.preventDefault();b.click()}return}
- const pb=pan.querySelector('.panel');if(pb){const b=pb.querySelector('#x,#ok')||[...pb.querySelectorAll('button')].find(x=>/^(close|log off|leave|back|done|cancel|hang up|not now)/i.test(x.textContent.trim())&&!/title/i.test(x.textContent));if(b){e.preventDefault();b.click()}}});
+ const pb=pan.querySelector('.panel');if(pb){const b=pb.querySelector('#x,#ok')||[...pb.querySelectorAll('button')].find(x=>/^(close|log off|leave|back|done|cancel|hang up|not now)/i.test(x.textContent.trim())&&!/title/i.test(x.textContent));if(b){e.preventDefault();b.click()}return}
+ if(G&&!uiBusy){e.preventDefault();openMenu()}});
+function hardReset(){__pb=null;__adv=null;__skip=false;box.style.display='none';cho.style.display='none';por.innerHTML='';clearPan();document.querySelectorAll('.toast').forEach(x=>x.remove());closeMenu()}
+let __pb=null;function closeMenu(){const m=document.getElementById('pause');if(m){m.remove();if(__pb!==null){uiBusy=__pb;__pb=null}}}
+function openMenu(){if(!G||document.getElementById('pause'))return;const m=document.createElement('div');m.id='pause';m.setAttribute('role','dialog');m.setAttribute('aria-label','Menu');
+ m.innerHTML=`<div class="card" style="text-align:center;width:min(380px,92%)"><h2>Paused</h2><div class="pmenu"><button id="pm-r">Resume</button><button class="light" id="pm-d">Restart the day</button><button class="light" id="pm-h">Change technologist</button><button class="light" id="pm-t">Exit to main menu</button></div><p class="muted" style="margin-top:10px">Esc opens and closes this menu.</p></div>`;
+ $('#stage').appendChild(m);__pb=uiBusy;uiBusy=true;Object.keys(keys).forEach(k=>keys[k]=0);m.querySelector('#pm-r').focus();
+ m.querySelector('#pm-r').onclick=closeMenu;m.onclick=e=>{if(e.target===m)closeMenu()};
+ m.querySelector('#pm-d').onclick=()=>{hardReset();startGame()};m.querySelector('#pm-h').onclick=()=>{hardReset();G=null;hud();creator()};m.querySelector('#pm-t').onclick=()=>{hardReset();title()}}
+
 addEventListener('keydown',e=>{if(!__adv)return;const k=kname(e);if(k==='enter'||k===' '||k==='e'){e.preventDefault();__adv()}});
 const me=(t,e)=>say(H.name,t,e);
 function choose(opts,back){__skip=false;return new Promise(res=>{cho.style.display='flex';const l=cho.querySelector('.list');const all=back?opts.concat([{t:back,back:1}]):opts;l.innerHTML=all.map((o,i)=>`<button data-i="${i}" class="${o.back?'back':''}">${esc(o.t)}</button>`).join('');l.querySelectorAll('button').forEach(b=>b.onclick=()=>{cho.style.display='none';const o=all[+b.dataset.i];res(o.back?null:o)});l.querySelector('button').focus({preventScroll:true})})}
@@ -577,6 +588,10 @@ async function tableAct(){const R=G.R,opts=[];if(G.f.onTable)return talkEmily();
 async function binAct(){const opts=[];if(has('used'))opts.push({t:'Used linen into the hamper',k:'used'});if(has('trash'))opts.push({t:'Leftovers into the bin',k:'trash'});if(has('wipe')&&G.R.wTable&&G.R.wCoil)opts.push({t:'Used wipe into the bin',k:'wipe'});if(!opts.length)return toast('Hamper and bin.');const c=await choose(opts,'Never mind');if(c){take(c.k);toast('Done.');updScene()}}
 async function gantryAct(){if(!G.f.onTable){toast('The squeeze ball hangs here. The laser button is on the gantry.');if(!has('ball')&&!G.f.ballGiven){const c=await choose([{t:'Take the squeeze ball',v:1}],'Leave it');if(c){give('ball')}}return}
  if(G.f.laser)return toast('Emily is in the bore. Go to the console.');
+ if(!G.f.eyes){const c=await choose([{t:'"Emily, please close your eyes for a moment. The laser light is bright."',v:1},{t:'Hold my hand over her eyes while the laser is on',v:2},{t:'Just turn the laser on',v:0}],'Not yet');if(!c)return;G.f.eyes=1;
+  if(c.v===1){await say('Emily Carter','Okay, eyes closed.','neutral');log(true,'Patient care','Had the patient close her eyes before the laser.','W2-03 Laser light')}
+  else if(c.v===2){await me('I\'ll cover your eyes for a second, the light is bright.');log(true,'Patient care','Shielded her eyes from the laser with a hand.','W2-03 Laser light')}
+  else{await say('Emily Carter','Ow, that\'s bright!','worried');log(false,'Patient care','Laser shone into her eyes. Ask the patient to close their eyes, or shield them with your hand.','W2-03 Laser light')}}
  await laser()}
 
 /* patient */
@@ -686,13 +701,13 @@ function title(){uiBusy=true;$('#goal').style.display='none';$('#tasks').style.d
 function creator(){uiBusy=true;const draw=()=>{const cemo=window.__cemo||'neutral';const p=panel(`<div class="card" style="width:min(980px,100%)"><div class="cgrid"><div class="cprev" id="cpv"><img class="art" src="${artSrc(H.id,cemo)}" alt="Chosen technologist"></div><div>
  <h2>Choose your technologist</h2>
  <div class="heroes">${HEROES.map(h=>`<button class="hcard" data-h="${h.id}" aria-pressed="${H.id===h.id}" aria-label="Technologist ${h.id}"><img src="${artSrc(h.id,'neutral')}" alt=""></button>`).join('')}</div>
- <label class="muted" for="nm">Name</label><input id="nm" type="text" maxlength="18" value="${esc(H.name)}">
+ <label class="muted" for="nm">Name</label><input id="nm" type="text" maxlength="18" value="${esc(H.name)}" placeholder="Type your name" autocomplete="off"><p id="nmerr" class="muted" style="color:#c2417a;display:none;margin:4px 0 0">Type a name first.</p>
  <h3>Try a face</h3><div class="row">${['neutral','happy','worried','surprised'].map(e=>`<button class="opt" data-emo="${e}" aria-pressed="${cemo===e}">${e}</button>`).join('')}</div>
  <div class="row" style="margin-top:12px"><button id="start">Start my shift</button></div></div></div></div>`);
- const nm=()=>p.querySelector('#nm').value.trim()||'Alex';
+ const nm=()=>p.querySelector('#nm').value.trim();
  p.querySelectorAll('[data-emo]').forEach(b=>b.onclick=()=>{window.__cemo=b.dataset.emo;H.name=nm();draw()});
  p.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>{H.name=nm();applyHero(b.dataset.h);draw()});
- p.querySelector('#start').onclick=()=>{H.name=nm();try{localStorage.setItem('fs-hero',JSON.stringify({name:H.name,id:H.id}))}catch(e){}clearPan();preloadArt();startGame()}};draw()}
+ p.querySelector('#start').onclick=()=>{if(!nm()){p.querySelector('#nmerr').style.display='block';p.querySelector('#nm').focus();return}H.name=nm();try{localStorage.setItem('fs-hero',JSON.stringify({name:H.name,id:H.id}))}catch(e){}clearPan();preloadArt();startGame()}};draw()}
 async function startGame(){H.gloves=false;newRun();buildWorld();defineObjects();hero={x:1.6,z:4.2,dir:0,t:0,moving:false};em={x:8.5,z:10.9,dir:0,t:0,moving:false};emilyMode='sit';curRoom='';lastZ=0;hud();updScene();uiBusy=true;
  await me(`Good morning! I'm ${H.name}, and today is my first shift on my own as an MRI technologist.`,'smile');
  await me(G.busy?'The hallway is already buzzing... busy day, I can feel it.':'It\'s quiet this morning. Nice.',G.busy?'worried':'giggle');
