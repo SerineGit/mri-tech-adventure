@@ -227,8 +227,9 @@ function portrait(name,e){por.innerHTML='';box.className='';const left=name===H.
  if(src){por.innerHTML=`<div class="spr wide" style="${left?'left:3%':'right:3%'}"><img class="art" src="${src}" alt=""></div>`;box.className=left?'l lw':'r rw';return}
  const p=left?H:PORT[name];if(!p)return;por.innerHTML=`<div class="spr" style="${left?'left:1%':'right:1%'}">${sprite(p,e||'neutral')}</div>`;box.className=left?'l':'r'}
 function say(name,text,e){if(__skip)return Promise.resolve();return new Promise(res=>{portrait(name,e);box.style.display='block';const nm=box.querySelector('.name');nm.textContent=name||'';nm.style.display=name?'':'none';const t=box.querySelector('.txt');t.textContent='';let i=0,done=false;
- const iv=setInterval(()=>{i+=2;t.textContent=text.slice(0,i);if(i>=text.length){clearInterval(iv);done=true}},16);
- const go=()=>{if(!done){clearInterval(iv);t.textContent=text;done=true;return}box.onclick=null;__adv=null;box.style.display='none';por.innerHTML='';res()};
+ let auto=null;const arm=()=>{done=true;clearTimeout(auto);auto=setTimeout(()=>{if(__adv===go)go()},1600+45*text.length)};
+ const iv=setInterval(()=>{i+=2;t.textContent=text.slice(0,i);if(i>=text.length){clearInterval(iv);arm()}},16);
+ const go=()=>{if(!done){clearInterval(iv);t.textContent=text;arm();return}clearTimeout(auto);box.onclick=null;__adv=null;box.style.display='none';por.innerHTML='';res()};
  box.onclick=go;__adv=go;box.focus({preventScroll:true})})}
 let __adv=null,__skip=false;
 $('#stage').addEventListener('click',e=>{if(__adv&&!e.target.closest('#box')&&!e.target.closest('#choices'))__adv()});
