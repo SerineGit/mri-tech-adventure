@@ -47,6 +47,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offse
 .bc{display:flex;flex-direction:column;height:100%;width:100%}.bcart{flex:1;min-height:0;display:flex;justify-content:center;overflow:hidden;position:relative}.bcart img{height:100%;width:auto;max-width:100%;object-fit:contain}.bci{position:absolute;left:0;top:0;width:46px;height:46px;padding:4px!important;border-radius:50%!important;background:#fffffff0!important;border:2px solid #ff5d8f!important;box-shadow:0 3px 10px #0003;cursor:pointer;animation:bcp 1.6s ease-in-out infinite}@keyframes bcp{50%{box-shadow:0 0 0 6px #ff5d8f55,0 3px 10px #0003}}.bci svg{width:100%;height:100%;display:block}.bci:hover{background:#ffe3ec!important}.bcpl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:8px}.bcb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px!important;font-size:13px!important;min-height:64px}.bcb.open{background:#fff!important;border-color:#cfd3e6!important}.bcb>span:last-child{font-weight:700}
 #stage:has(#box[style*="block"]) #goal{opacity:0}
 #pause{position:absolute;inset:0;z-index:50;background:#120c2acc;display:flex;align-items:center;justify-content:center;pointer-events:auto}.pmenu{display:flex;flex-direction:column;gap:8px;margin-top:10px}.pmenu button{width:100%}
+#intro{position:absolute;inset:0;z-index:60;background:#0d0a1f;cursor:pointer;overflow:hidden;pointer-events:auto;transition:opacity .5s}#intro.out{opacity:0}#intro [hidden]{display:none!important}#intro .ib{position:absolute;inset:-4%;animation:kb 5.2s ease-out forwards}@keyframes kb{from{transform:scale(1.08)}to{transform:scale(1)}}#intro .it{position:absolute;left:6%;right:6%;bottom:9%;color:#fff;font-size:clamp(18px,2.6vw,30px);font-weight:800;text-shadow:0 2px 0 #0008,0 0 18px #000a;min-height:1.4em}#intro .iskip{position:absolute;top:14px;right:14px}#intro .imute{position:absolute;top:14px;right:120px}#intro .idots{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;gap:8px}#intro .idots i{width:8px;height:8px;border-radius:50%;background:#fff6}#intro .idots i.on{background:#ff5d8f}#intro .istart,#intro .ilogo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff;text-align:center}#intro .istart{background:radial-gradient(circle at 50% 45%,#3a2a6a,#120c2a 70%)}#intro .ilogo[hidden]{display:none}#intro .ik{font-family:'Pixelify Sans','M PLUS Rounded 1c',sans-serif;letter-spacing:3px;color:#ffb3c6;font-size:clamp(16px,2.2vw,26px);text-transform:uppercase}#intro .ititle{font-size:clamp(44px,8vw,96px);font-weight:900;text-shadow:0 4px 0 #ff5d8f,0 0 40px #ff5d8f88;animation:pop 1s ease-out both}#intro .isub{opacity:.85;font-size:clamp(14px,1.8vw,20px)}@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}#intro .istart p{opacity:.7;margin:0}@media (prefers-reduced-motion:reduce){#intro .ib,#intro .ititle{animation:none}}
 #box{position:absolute;left:2%;right:2%;bottom:3%;background:linear-gradient(#262c66,#1b1f4d);color:#fff;border-radius:10px;padding:26px 26px 18px;min-height:22%;box-shadow:0 0 0 3px #1b1f4d,0 0 0 6px #ffb3c6,0 10px 30px #0008;cursor:pointer;display:none;border:2px solid #6a73c9;pointer-events:auto;z-index:1}
 
 @media(max-width:700px){#box.l{padding-left:26px}#box.r{padding-right:26px}#box.l .name{left:22px}.spr{height:48%;bottom:30%}}
@@ -782,8 +783,8 @@ async function debrief(){const ok=G.log.filter(l=>l.ok).length,tot=G.log.length,
 
 /* ================= title & creator ================= */
 function title(){uiBusy=true;$('#goal').style.display='none';$('#tasks').style.display='none';G=null;hud();invUI();
- const p=panel(`<div class="card" style="text-align:center;max-width:560px"><h2 style="font-size:40px">First shift</h2><p>You are a new MRI technologist. Walk the department yourself: computer, phone, lockers, cabinets, the scanner. One patient, one magnet that is always on. Your choices change the ending.</p><div class="row" style="justify-content:center"><button id="go">Choose my technologist</button></div><p class="muted">Prototype: chapter 1, Emily Carter, MRI pituitary with and without contrast.</p></div>`);
- p.querySelector('#go').onclick=creator}
+ const p=panel(`<div class="card" style="text-align:center;max-width:560px"><h2 style="font-size:40px">First shift</h2><p>You are a new MRI technologist. Walk the department yourself: computer, phone, lockers, cabinets, the scanner. One patient, one magnet that is always on. Your choices change the ending.</p><div class="row" style="justify-content:center"><button id="go">Choose my technologist</button><button class="light" id="intro-again">Watch intro</button></div><p class="muted">Prototype: chapter 1, Emily Carter, MRI pituitary with and without contrast.</p></div>`);
+ p.querySelector('#go').onclick=creator;p.querySelector('#intro-again').onclick=()=>{clearPan();playIntro(title)}}
 function creator(){uiBusy=true;const draw=()=>{const cemo=window.__cemo||'neutral';const p=panel(`<div class="card" style="width:min(980px,100%)"><div class="cgrid"><div class="cprev" id="cpv"><img class="art" src="${artSrc(H.id,cemo)}" alt="Chosen technologist"></div><div>
  <h2>Choose your technologist</h2>
  <div class="heroes">${HEROES.map(h=>`<button class="hcard" data-h="${h.id}" aria-pressed="${H.id===h.id}" aria-label="Technologist ${h.id}"><img src="${artSrc(h.id,'neutral')}" alt=""></button>`).join('')}</div>
@@ -800,7 +801,45 @@ async function startGame(){H.gloves=false;newRun();buildWorld();defineObjects();
  uiBusy=false;goalUI();toast('WASD or arrows to walk, Shift to run, E to interact.')}
 
 /* boot */
-function boot(){requestAnimationFrame(loop);title()}
+
+/* ================= intro cutscene ================= */
+const INTRO=[
+ {img:'intro-1-alarm',bg:'linear-gradient(160deg,#1b2350,#3a4f8f 60%,#8fb0e0)',t:'5:45 AM. Today is the day.'},
+ {img:'intro-2-street',bg:'linear-gradient(170deg,#ff9a6b,#f6c78b 45%,#5a4a7a)',t:'Your first shift on your own as an MRI technologist.'},
+ {img:'intro-3-magnet',bg:'radial-gradient(circle at 50% 55%,#cfe3ff,#5b6aa8 45%,#1b1f4d)',t:'The magnet is always on. Day and night.'},
+ {img:'intro-4-door',bg:'linear-gradient(160deg,#ffe3b3,#ffb3c6 55%,#6a4a8a)',t:'Check the order. Check yourself. Check everyone.'},
+ {logo:1,bg:'radial-gradient(circle at 50% 45%,#3a2a6a,#120c2a 70%)'}];
+/* original music, written in code: a soft I-V-vi-IV loop (only during the intro) */
+const Music={ctx:null,on:false,muted:false,timer:null,master:null,
+ start(){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;this.ctx=this.ctx||new C();this.ctx.resume();}catch(e){return}
+  const c=this.ctx;this.master=c.createGain();this.master.gain.value=this.muted?0:0.0001;this.master.connect(c.destination);this.master.gain.exponentialRampToValueAtTime(this.muted?0.0001:0.5,c.currentTime+1.5);
+  this.on=true;this.step=0;this.next=c.currentTime+0.1;const beat=60/84/2;
+  const N=m=>440*Math.pow(2,(m-69)/12);
+  const CH=[[48,55,60,64,67],[43,50,55,59,62],[45,52,57,60,64],[41,48,53,57,60]];const MEL=[76,74,72,74, 74,71,67,71, 72,72,76,79, 77,76,72,69];
+  const note=(f,t,d,type,g,lp)=>{const o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0.0001,t);v.gain.exponentialRampToValueAtTime(g,t+0.02);v.gain.exponentialRampToValueAtTime(0.0001,t+d);
+   if(lp){const fl=c.createBiquadFilter();fl.type='lowpass';fl.frequency.value=lp;o.connect(fl);fl.connect(v)}else o.connect(v);v.connect(this.master);o.start(t);o.stop(t+d+0.05)};
+  const tick=()=>{if(!this.on)return;while(this.next<c.currentTime+0.3){const i=this.step,bar=Math.floor(i/8)%4,ch=CH[bar],t=this.next,pos=i%8;
+    if(pos===0){note(N(ch[0]-12),t,beat*8,'sine',0.22);ch.slice(1,4).forEach(m=>note(N(m),t,beat*8,'sawtooth',0.025,900))}
+    note(N(ch[[1,2,3,4,3,2,1,2][pos]]+12),t,beat*1.8,'triangle',0.06);
+    if(pos%2===0){const m=MEL[(bar*4+pos/2)%16];note(N(m),t,beat*1.9,'sine',0.07)}
+    this.next+=beat;this.step++}};
+  tick();this.timer=setInterval(tick,60)},
+ stop(fade=1.5){if(!this.on||!this.ctx)return;this.on=false;const c=this.ctx,g=this.master;try{g.gain.cancelScheduledValues(c.currentTime);g.gain.setValueAtTime(Math.max(g.gain.value,0.0001),c.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+fade)}catch(e){}
+  clearInterval(this.timer);setTimeout(()=>{try{g.disconnect()}catch(e){}},fade*1000+200)},
+ mute(m){this.muted=m;if(this.master&&this.ctx){this.master.gain.cancelScheduledValues(this.ctx.currentTime);this.master.gain.setValueAtTime(m?0.0001:0.5,this.ctx.currentTime)}}};
+window.__music=Music;
+function playIntro(done){let i=-1;const el=document.createElement('div');el.id='intro';el.setAttribute('role','dialog');el.setAttribute('aria-label','Intro');
+ el.innerHTML=`<div class="ib"></div><div class="ilogo" hidden><div class="ik">MRI Tech Adventure</div><div class="ititle">First shift</div><div class="isub">Chapter 1 · Emily Carter</div></div><div class="it"></div><div class="istart"><div class="ik">MRI Tech Adventure</div><button id="istart">▶ Click to start</button><p>Sound on 🎵</p></div><button class="light iskip" hidden>Skip ▸▸</button><button class="light imute" hidden aria-pressed="false">🔊</button><div class="idots" hidden>${INTRO.map(()=>'<i></i>').join('')}</div>`;$('#stage').appendChild(el);
+ let tm=null,iv=null;const end=()=>{clearTimeout(tm);clearInterval(iv);document.removeEventListener('keydown',kd,true);Music.stop();el.classList.add('out');setTimeout(()=>el.remove(),500);try{localStorage.setItem('fs-intro','1')}catch(e){}done()};
+ const show=()=>{if(i>=INTRO.length)return end();const f=INTRO[i];const b=el.querySelector('.ib');b.style.animation='none';b.offsetWidth;b.style.animation='';
+  b.style.background=f.bg;if(f.img){const im=new Image();im.onload=()=>{if(INTRO[i]===f)b.style.background=`center/cover no-repeat url(art/${f.img}.webp), ${f.bg}`};im.src='art/'+f.img+'.webp'}
+  el.querySelector('.ilogo').hidden=!f.logo;const t=el.querySelector('.it');t.textContent='';clearInterval(iv);if(f.t){let k=0;iv=setInterval(()=>{k+=1;t.textContent=f.t.slice(0,k);if(k>=f.t.length)clearInterval(iv)},28)}
+  el.querySelectorAll('.idots i').forEach((d,j)=>d.className=j===i?'on':'');clearTimeout(tm);tm=setTimeout(()=>{i++;show()},f.logo?5200:4800)};
+ const begin=()=>{if(i>=0)return;i=0;el.querySelector('.istart').remove();['.iskip','.imute','.idots'].forEach(q=>el.querySelector(q).hidden=false);Music.start();show()};
+ const next=()=>{if(i<0)return begin();i++;show()};
+ el.onclick=e=>{if(e.target.closest('.iskip'))return end();if(e.target.closest('.imute')){const m=!Music.muted;Music.mute(m);e.target.closest('.imute').textContent=m?'🔇':'🔊';e.target.closest('.imute').setAttribute('aria-pressed',m);return}next()};
+ const kd=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();end()}else if(['Enter',' ','e','E'].includes(e.key)||e.code==='KeyE'){e.preventDefault();e.stopPropagation();next()}};document.addEventListener('keydown',kd,true);el.querySelector('#istart').focus()}
+function boot(){requestAnimationFrame(loop);let seen=false;try{seen=localStorage.getItem('fs-intro')==='1'}catch(e){}if(seen)title();else playIntro(title)}
 boot();
 window.__fs={get vis(){return vis},spawn:k=>spawnVisitor(k),get H(){return H},get G(){return G},get hero(){return hero},interactNear:()=>near&&near.id,tp:(x,z)=>{hero.x=x;hero.z=z;onMove()},get busy(){return uiBusy},go:id=>{const P=o=>[typeof o.x==='function'?o.x():o.x,typeof o.z==='function'?o.z():o.z];const t=objs.find(o=>o.id===id);if(!t)return 'noobj';const [tx,tz]=P(t);let bestP=null,bd=9;for(let dx=-.95;dx<=.95;dx+=.05)for(let dz=-.95;dz<=.95;dz+=.05){const x=tx+dx,z=tz+dz,d=Math.hypot(dx,dz);if(d>.95||d>=bd||collide(x,z))continue;let nb=null,nd=1;for(const o of objs){if(!o.show())continue;const [ox,oz]=P(o);const dd=Math.hypot(ox-x,oz-z);if(dd<nd){nd=dd;nb=o}}if(nb===t){bd=d;bestP=[x,z]}}if(!bestP)return 'nospot';hero.x=bestP[0];hero.z=bestP[1];onMove();return 'ok'}};
 }
