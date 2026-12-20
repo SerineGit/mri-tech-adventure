@@ -28,7 +28,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffd166;outline-offse
 #goal b{color:var(--pink)}
 #roomname{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);background:#2b2140cc;color:#fff;border-radius:99px;padding:4px 14px;font-size:14px;pointer-events:none}
 #tasks{position:absolute;left:12px;top:84px;background:#fffaf3ee;color:var(--ink);border-radius:14px;padding:8px 14px;font-size:13px;max-width:240px;box-shadow:0 6px 20px #0004;pointer-events:none}
-#tasks ul{padding-left:18px;margin:4px 0 0}#tasks .done{color:var(--mint);text-decoration:line-through}
+#tasks ul{padding-left:18px;margin:4px 0 0}#tasks .done{color:var(--mint);text-decoration:line-through}#tasks .now{font-weight:700;color:var(--plum,#7a2e5c)}#tasks .now::marker{content:'▶ '}
 #inv{position:absolute;left:12px;bottom:12px;display:flex;gap:6px;flex-wrap:wrap;max-width:60%;pointer-events:none}
 #inv span{background:#fffaf3e6;color:var(--ink);border-radius:10px;padding:3px 10px;font-size:13px;box-shadow:0 3px 8px #0004}
 #prompt{position:absolute;transform:translate(-50%,-100%);background:var(--pink);color:#fff;font-weight:800;border-radius:12px;padding:4px 12px;font-size:15px;white-space:nowrap;display:none;cursor:pointer;box-shadow:0 4px 12px #0006}
@@ -444,7 +444,7 @@ function render(){if(!G)return;const t=performance.now();
  if(vis){const v=vis;list.push({z:v.z,d:()=>{drawChar(v.d.p,v);drawProp(v)}})}
  list.sort((a,b)=>a.z-b.z).forEach(o=>o.d());
  // light overlay
- const gr=ctx.createRadialGradient(VW/2,VH/2,VH*.3,VW/2,VH/2,VH*.95);gr.addColorStop(0,'rgba(255,240,220,0)');gr.addColorStop(1,'rgba(40,20,70,.35)');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH)}
+ const gr=ctx.createRadialGradient(VW/2,VH/2,VH*.3,VW/2,VH/2,VH*.95);gr.addColorStop(0,'rgba(255,240,220,0)');gr.addColorStop(1,'rgba(40,20,70,.35)');ctx.fillStyle=gr;ctx.fillRect(0,0,VW,VH);drawPrepTags()}
 
 /* interactables */
 function O(id,name,x,z,act,show=()=>true){objs.push({id,name,x,z,act,show})}
@@ -549,17 +549,40 @@ function onMove(){const p=hero;const inZ4=p.z<5&&p.x>12;if(inZ4&&!lastZ){lastZ=1
 /* ================= goal & tasks ================= */
 const RT=[['wash1','Wash hands'],['gloves','Gloves on'],['linenOff','Strip used linen'],['clear','Clear leftovers'],['wTable','Wipe table & pads'],['wCoil','Clean & shelve old coil'],['glovesOff','Gloves off'],['wash2','Wash hands again'],['linen','Fresh sheet + pillowcase'],['coil','Right coil on table'],['plug','Plug coil in']];
 const rDone=k=>{const R=G.R;return k==='clear'?(!R.pin&&!R.plugsOld):k==='coil'?!!R.coil:k==='wCoil'?!!R.coilBack:!!R[k]};
+function rStep(){const R=G.R,g=H.gloves;
+ if(!R.wash1)return['sink','Room prep: first wash your hands at the sink (scan room, left wall).'];
+ if(!g&&!R.glovesOff)return['glovebox','Put gloves on: the glove dispenser is on the wall right of the sink.'];
+ if(!R.linenOff)return['table','Strip the used sheet and pillowcase off the scanner table.'];
+ if(has('used'))return['bin','Drop the used linen in the hamper (by the scan room door).'];
+ if(R.pin)return['pinf','Something shiny is on the floor. Pick it up!'];
+ if(R.plugsOld)return['table','The last patient left earplugs on the table. Pick them up.'];
+ if(has('trash'))return['bin','Throw the leftovers in the bin.'];
+ if(!has('wipe')&&(!R.wTable||!R.wCoil))return['drawers','Get disinfecting wipes from the drawer cabinet (next to the glove dispenser).'];
+ if(!R.wTable)return['table','Wipe the table, pads and cushions with the wipe.'];
+ if(!R.wCoil)return['table','Wipe the old knee coil on the table. Use a wipe, never spray a coil.'];
+ if(!R.coilBack)return has('old')?['shelf','Carry the knee coil to the coil shelf (right corner of the scan room).']:['table','Pick up the cleaned knee coil from the table.'];
+ if(has('wipe'))return['bin','Throw the used wipe in the bin.'];
+ if(g)return['glovebox','Cleaning done. Take your gloves off at the glove dispenser.'];
+ if(!R.wash2)return['sink','Wash your hands again at the sink.'];
+ if(!R.linen)return has('linen')?['table','Put the fresh sheet and pillowcase on the table.']:['linen','Get a fresh sheet and pillowcase from the linen cabinet.'];
+ if(!R.coil)return has('coil')?['table','Place the coil on the scanner table.']:['shelf','Pick the right coil for a pituitary from the coil shelf (right corner).'];
+ if(!R.plug)return['table','Plug the coil cable into the table.'];return null}
+const PREPTAG={sink:'Sink',glovebox:'Gloves',drawers:'Wipes',spray:'Spray',linen:'Linen',shelf:'Coils',table:'Table',bin:'Hamper / bin'};
+function prepPhase(){return G&&hints&&G.f.printed&&!G.f.met&&!G.metal.some(i=>i.m)&&!!rStep()}
+function drawPrepTags(){if(!prepPhase())return;const cur=rStep()[0];ctx.font='7px "Pixelify Sans",monospace';ctx.textAlign='center';
+ for(const o of objs){const n=PREPTAG[o.id];if(!n||!o.show()||(near&&near.id===o.id))continue;const a=Math.round(X(o.x)),b=Math.round(Y(o.z)-30-(o.id==='glovebox'||o.id==='spray'?11:0)),w=Math.ceil(ctx.measureText(n).width)+6,on=o.id===cur;
+  R(a-w/2,b-7,w,10,on?'#ffd166':'#241a3ecc');ctx.fillStyle=on?'#241a3e':'#fff';ctx.fillText(n,a,b+1)}ctx.textAlign='left'}
 function goalTarget(){const f=G.f;if(vis&&vis.state==='walk')return 'visitor';
  if(!f.jordan)return 'jordan';if(!f.sched)return 'board';if(!f.order)return 'pc';
  if(f.orderBad&&!f.orderFixed&&!f.orderIgnored)return f.caught?'phone':'pc';if(!f.printed)return 'pc';if(!has('req')&&!f.met)return 'printer';
- if(G.metal.some(i=>i.m))return 'locker';if(!(G.R.linen&&G.R.coil&&G.R.plug))return G.R.wash1?'table':'sink';
+ if(G.metal.some(i=>i.m))return 'locker';if(!f.met&&rStep())return rStep()[0];
  if(!f.met)return 'emily';if(!f.changed)return has('gown')?'booth':'gowns';if(!f.screened)return 'consult';
  if(!f.onTable)return 'table';if(!f.laser)return 'gantry';if(!f.pre)return G.door==='open'?'door':'pc';
  if(!f.inj)return has('gd')?'emily':'cab';return 'pc'}
 function goalMark(){const m=$('#gmark');if(!G||!hints||uiBusy){m.style.display='none';return}
  const id=goalTarget(),o=objs.find(q=>q.id===id);if(!o||(near&&near.id===id)){m.style.display='none';return}
  const ox=typeof o.x==='function'?o.x():o.x,oz=typeof o.z==='function'?o.z():o.z;const r=cv.getBoundingClientRect(),sc=r.width/VW;
- let sx=X(ox),sy=Y(oz)-26,ch='▼';const pad=22;
+ let sx=X(ox),sy=Y(oz)-(prepPhase()&&PREPTAG[id]?(id==='glovebox'||id==='spray'?52:41):26),ch='▼';const pad=22;
  if(sx<pad){sx=pad;sy=Math.max(pad+20,Math.min(VH-pad,sy));ch='◀'}else if(sx>VW-pad){sx=VW-pad;sy=Math.max(pad+20,Math.min(VH-pad,sy));ch='▶'}
  else if(sy<pad+20){sy=pad+20;ch='▲'}else if(sy>VH-pad){sy=VH-pad;ch='▼'}
  m.style.display='block';m.textContent=ch;m.style.left=sx*sc+'px';m.style.top=sy*sc+'px'}
@@ -571,7 +594,7 @@ function goalText(){const f=G.f;if(vis&&vis.state==='walk')return vis.d.who+' is
  if(!f.printed)return 'Print the requisition (computer) and take it from the printer.';
  if(!has('req')&&!f.met)return 'Take the requisition from the printer.';
  if(G.metal.some(i=>i.m))return 'Zone III: check yourself at your locker before entering Zone IV.';
- if(!(G.R.linen&&G.R.coil&&G.R.plug))return 'Get the scan room ready for a pituitary exam.';
+ if(!f.met&&rStep())return rStep()[1];
  if(!f.met)return 'Bring the requisition and get Emily from the waiting room.';
  if(!f.changed)return 'Take a gown from the shelf and bring Emily to the changing room.';
  if(!f.screened)return 'Take Emily to the screening room and finish her form in private.';
@@ -581,7 +604,7 @@ function goalText(){const f=G.f;if(vis&&vis.state==='walk')return vis.d.who+' is
  if(!f.inj)return 'Pre-contrast done. Get supplies from the contrast cabinet and inject Emily.';
  return 'Back to the console for the post-contrast series.'}
 function goalUI(){if(!G)return;const g=$('#goal');g.style.display=hints?'block':'none';g.innerHTML=`<b>Goal:</b> ${esc(goalText())}`;
- const t=$('#tasks');const show=hints&&G.f.sched&&!G.f.onTable&&!G.f.met&&!RT.every(([k])=>rDone(k))&&(curRoom.startsWith('Scan')||G.R.wash1);t.style.display=show?'block':'none';if(show)t.innerHTML=`<b>Room prep</b><ul>${RT.map(([k,n])=>`<li class="${rDone(k)?'done':''}">${n}</li>`).join('')}</ul>`;invUI()}
+ const t=$('#tasks');const show=hints&&G.f.sched&&!G.f.onTable&&!G.f.met&&!RT.every(([k])=>rDone(k))&&(curRoom.startsWith('Scan')||G.R.wash1);t.style.display=show?'block':'none';if(show)t.innerHTML=`<b>Room prep</b><ul>${RT.map(([k,n])=>`<li class="${rDone(k)?'done':k===RT.find(([q])=>!rDone(q))[0]?'now':''}">${n}</li>`).join('')}</ul>`;invUI()}
 function updScene(){goalUI()}
 
 /* ================= story handlers ================= */
